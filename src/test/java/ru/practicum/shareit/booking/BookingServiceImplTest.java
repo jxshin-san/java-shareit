@@ -133,6 +133,7 @@ class BookingServiceImplTest {
         when(bookingRepository.all()).thenReturn(List.of(booking));
 
         assertEquals(1, service.byBooker(2L, "WAITING").size());
+        assertEquals(1, service.byBooker(2L, "waiting").size());
         assertThrows(IllegalArgumentException.class, () -> service.byBooker(2L, "INVALID"));
     }
 

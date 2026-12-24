@@ -32,17 +32,6 @@ public class BookingServiceImpl implements BookingService {
                 .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
     }
 
-    private BookingDto toDto(Booking booking) {
-        return new BookingDto(
-                booking.getId(),
-                booking.getStart(),
-                booking.getEnd(),
-                booking.getItem().getId(),
-                booking.getBooker().getId(),
-                booking.getStatus().name()
-        );
-    }
-
     @Override
     public BookingDto create(long userId, BookingDto dto) {
         User booker = findUser(userId);
@@ -67,7 +56,7 @@ public class BookingServiceImpl implements BookingService {
         booking.setItem(item);
         booking.setBooker(booker);
         booking.setStatus(BookingStatus.WAITING);
-        return toDto(repository.save(booking));
+        return BookingMapper.toDto(repository.save(booking));
     }
 
     @Override
@@ -82,7 +71,7 @@ public class BookingServiceImpl implements BookingService {
         }
 
         booking.setStatus(approved ? BookingStatus.APPROVED : BookingStatus.REJECTED);
-        return toDto(repository.save(booking));
+        return BookingMapper.toDto(repository.save(booking));
     }
 
     @Override
@@ -94,7 +83,7 @@ public class BookingServiceImpl implements BookingService {
         if (!isBooker && !isOwner) {
             throw new NotFoundException("Бронирование не найдено");
         }
-        return toDto(booking);
+        return BookingMapper.toDto(booking);
     }
 
     @Override
@@ -112,26 +101,23 @@ public class BookingServiceImpl implements BookingService {
     }
 
     private List<BookingDto> filter(Stream<Booking> bookings, String state) {
+        State bookingState = state == null ? State.ALL : State.validateStatus(state);
         Stream<Booking> filtered = bookings;
         LocalDateTime now = LocalDateTime.now();
 
-        if (state == null || state.equals("ALL")) {
-            // No filtering is required.
-        } else if (state.equals("CURRENT")) {
-            filtered = filtered.filter(booking -> !booking.getStart().isAfter(now)
-                    && !booking.getEnd().isBefore(now));
-        } else if (state.equals("PAST")) {
-            filtered = filtered.filter(booking -> booking.getEnd().isBefore(now));
-        } else if (state.equals("FUTURE")) {
-            filtered = filtered.filter(booking -> booking.getStart().isAfter(now));
-        } else if (state.equals("WAITING") || state.equals("REJECTED")) {
-            filtered = filtered.filter(booking -> booking.getStatus().name().equals(state));
-        } else {
-            throw new IllegalArgumentException("Неизвестное состояние");
+        switch (bookingState) {
+            case ALL -> {
+            }
+            case CURRENT -> filtered = filtered.filter(booking ->
+                    !booking.getStart().isAfter(now) && !booking.getEnd().isBefore(now));
+            case PAST -> filtered = filtered.filter(booking -> booking.getEnd().isBefore(now));
+            case FUTURE -> filtered = filtered.filter(booking -> booking.getStart().isAfter(now));
+            case WAITING, REJECTED -> filtered = filtered.filter(booking ->
+                    booking.getStatus().name().equals(bookingState.name()));
         }
 
         return filtered.sorted(Comparator.comparing(Booking::getStart).reversed())
-                .map(this::toDto)
+                .map(BookingMapper::toDto)
                 .toList();
     }
 }
