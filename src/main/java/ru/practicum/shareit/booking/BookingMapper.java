@@ -1,19 +1,17 @@
 package ru.practicum.shareit.booking;
 
 import ru.practicum.shareit.booking.dto.BookingDto;
+import ru.practicum.shareit.item.ItemMapper;
+import ru.practicum.shareit.user.UserMapper;
 
 public final class BookingMapper {
-    private BookingMapper() {
-    }
+    private BookingMapper() { }
 
     public static BookingDto toDto(Booking booking) {
-        return new BookingDto(
-                booking.getId(),
-                booking.getStart(),
-                booking.getEnd(),
-                booking.getItem().getId(),
-                booking.getBooker().getId(),
-                booking.getStatus().name()
-        );
+        BookingDto dto = new BookingDto(booking.getId(), booking.getStart(), booking.getEnd(),
+                booking.getItem().getId(), booking.getBooker().getId(), booking.getStatus().name());
+        dto.setItem(ItemMapper.toItemDto(booking.getItem()));
+        dto.setBooker(UserMapper.toUserDto(booking.getBooker()));
+        return dto;
     }
 }

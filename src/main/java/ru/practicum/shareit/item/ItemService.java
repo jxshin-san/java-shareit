@@ -13,4 +13,6 @@ public interface ItemService {
     List<ItemDto> getAll(long userId);
 
     List<ItemDto> search(String text);
+
+    ru.practicum.shareit.item.dto.CommentDto addComment(long userId, long itemId, String text);
 }

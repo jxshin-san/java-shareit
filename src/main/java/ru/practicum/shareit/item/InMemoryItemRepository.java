@@ -4,15 +4,12 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
-import org.springframework.stereotype.Repository;
 import ru.practicum.shareit.item.model.Item;
 
-@Repository
-public class InMemoryItemRepository implements ItemRepository {
+public class InMemoryItemRepository {
     private final ConcurrentHashMap<Long, Item> items = new ConcurrentHashMap<>();
     private final AtomicLong nextId = new AtomicLong(1);
 
-    @Override
     public Item save(Item item) {
         if (item.getId() == null) {
             item.setId(nextId.getAndIncrement());
@@ -21,12 +18,10 @@ public class InMemoryItemRepository implements ItemRepository {
         return item;
     }
 
-    @Override
     public Optional<Item> findById(long id) {
         return Optional.ofNullable(items.get(id));
     }
 
-    @Override
     public Collection<Item> findAllByOwnerId(long ownerId) {
         return items.values().stream()
                 .filter(item -> item.getOwner().getId().equals(ownerId))
@@ -34,7 +29,6 @@ public class InMemoryItemRepository implements ItemRepository {
                 .toList();
     }
 
-    @Override
     public Collection<Item> findAllByRequestId(long requestId) {
         return items.values().stream()
                 .filter(item -> item.getRequest() != null)
@@ -43,7 +37,6 @@ public class InMemoryItemRepository implements ItemRepository {
                 .toList();
     }
 
-    @Override
     public Collection<Item> search(String text) {
         String query = text.toLowerCase();
         return items.values().stream()

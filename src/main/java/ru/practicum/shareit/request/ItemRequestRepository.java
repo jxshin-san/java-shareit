@@ -1,12 +1,9 @@
 package ru.practicum.shareit.request;
 
 import java.util.List;
-import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface ItemRequestRepository {
-    ItemRequest save(ItemRequest request);
-
-    Optional<ItemRequest> findById(long id);
-
-    List<ItemRequest> all();
+public interface ItemRequestRepository extends JpaRepository<ItemRequest, Long> {
+    List<ItemRequest> findAllByOrderByCreatedDesc();
+    default List<ItemRequest> all() { return findAll(); }
 }

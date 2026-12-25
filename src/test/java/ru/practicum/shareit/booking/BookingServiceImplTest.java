@@ -19,6 +19,7 @@ import ru.practicum.shareit.booking.dto.BookingDto;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -130,7 +131,8 @@ class BookingServiceImplTest {
         Booking booking = new Booking(100L, LocalDateTime.now().plusDays(1),
                 LocalDateTime.now().plusDays(2), item, booker, BookingStatus.WAITING);
         when(userRepository.findById(2L)).thenReturn(Optional.of(booker));
-        when(bookingRepository.all()).thenReturn(List.of(booking));
+        when(bookingRepository.findForUserByState(eq(2L), eq(false), any(String.class), any(LocalDateTime.class)))
+                .thenReturn(List.of(booking));
 
         assertEquals(1, service.byBooker(2L, "WAITING").size());
         assertEquals(1, service.byBooker(2L, "waiting").size());
@@ -142,7 +144,8 @@ class BookingServiceImplTest {
         Booking booking = new Booking(100L, LocalDateTime.now().plusDays(1),
                 LocalDateTime.now().plusDays(2), item, booker, BookingStatus.WAITING);
         when(userRepository.findById(1L)).thenReturn(Optional.of(owner));
-        when(bookingRepository.all()).thenReturn(List.of(booking));
+        when(bookingRepository.findForUserByState(eq(1L), eq(true), any(String.class), any(LocalDateTime.class)))
+                .thenReturn(List.of(booking));
 
         assertEquals(1, service.byOwner(1L, "ALL").size());
     }
