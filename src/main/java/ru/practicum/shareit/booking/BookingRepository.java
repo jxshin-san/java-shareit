@@ -11,11 +11,15 @@ import org.springframework.data.repository.query.Param;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByBooker_Id(long bookerId, Sort sort);
+
     List<Booking> findByItem_Owner_Id(long ownerId, Sort sort);
+
     List<Booking> findByItem_IdAndStatusAndStartAfter(
             long itemId, BookingStatus status, LocalDateTime now, Sort sort);
+
     List<Booking> findByItem_IdAndStatusAndStartBeforeAndEndAfter(
             long itemId, BookingStatus status, LocalDateTime start, LocalDateTime end, Sort sort);
+
     List<Booking> findByItem_Id(long itemId);
 
     @Query("select b from Booking b join fetch b.booker " +
@@ -48,6 +52,11 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @EntityGraph(attributePaths = {"item", "item.request", "booker"})
     Optional<Booking> findById(Long id);
 
-    default Optional<Booking> find(long id) { return findById(id); }
-    default List<Booking> all() { return findAll(); }
+    default Optional<Booking> find(long id) {
+        return findById(id);
+    }
+
+    default List<Booking> all() {
+        return findAll();
+    }
 }

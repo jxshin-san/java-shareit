@@ -5,7 +5,8 @@ import ru.practicum.shareit.item.ItemMapper;
 import ru.practicum.shareit.user.UserMapper;
 
 public final class BookingMapper {
-    private BookingMapper() { }
+    private BookingMapper() {
+    }
 
     public static BookingDto toDto(Booking booking) {
         BookingDto dto = new BookingDto(booking.getId(), booking.getStart(), booking.getEnd(),
