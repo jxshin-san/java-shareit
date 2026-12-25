@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.booking.dto.BookingDto;
 import ru.practicum.shareit.exception.ConflictException;
+import ru.practicum.shareit.exception.ForbiddenException;
 import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.item.ItemRepository;
 import ru.practicum.shareit.item.model.Item;
@@ -47,7 +48,7 @@ public class BookingServiceImpl implements BookingService {
             throw new ConflictException("Нельзя бронировать свою вещь");
         }
         if (!Boolean.TRUE.equals(item.getAvailable())) {
-            throw new ConflictException("Вещь недоступна");
+            throw new IllegalArgumentException("Вещь недоступна");
         }
 
         Booking booking = new Booking();
@@ -65,7 +66,7 @@ public class BookingServiceImpl implements BookingService {
         Booking booking = repository.find(bookingId)
                 .orElseThrow(() -> new NotFoundException("Бронирование не найдено"));
         if (!booking.getItem().getOwner().getId().equals(ownerId)) {
-            throw new NotFoundException("Бронирование не найдено");
+            throw new ForbiddenException("Только владелец вещи может подтвердить бронирование");
         }
         if (booking.getStatus() != BookingStatus.WAITING) {
             throw new ConflictException("Статус уже изменён");
