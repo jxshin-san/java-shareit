@@ -19,7 +19,7 @@
         <lombok.version>1.18.42</lombok.version>
     </properties>
     <modules>
-        <module>shareIt-server</module>
-        <module>shareIt-gateway</module>
+        <module>server</module>
+        <module>gateway</module>
     </modules>
 </project>
