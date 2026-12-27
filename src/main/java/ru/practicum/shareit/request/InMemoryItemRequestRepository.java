@@ -6,14 +6,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
-import org.springframework.stereotype.Repository;
 
-@Repository
-public class InMemoryItemRequestRepository implements ItemRequestRepository {
+public class InMemoryItemRequestRepository {
     private final Map<Long, ItemRequest> data = new ConcurrentHashMap<>();
     private final AtomicLong ids = new AtomicLong(1);
 
-    @Override
     public ItemRequest save(ItemRequest request) {
         if (request.getId() == null) {
             request.setId(ids.getAndIncrement());
@@ -22,12 +19,10 @@ public class InMemoryItemRequestRepository implements ItemRequestRepository {
         return request;
     }
 
-    @Override
     public Optional<ItemRequest> findById(long id) {
         return Optional.ofNullable(data.get(id));
     }
 
-    @Override
     public List<ItemRequest> all() {
         return new ArrayList<>(data.values());
     }

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.practicum.shareit.exception.ConflictException;
+import ru.practicum.shareit.exception.ForbiddenException;
 import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.item.ItemRepository;
 import ru.practicum.shareit.item.model.Item;
@@ -19,6 +20,7 @@ import ru.practicum.shareit.booking.dto.BookingDto;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -78,7 +80,7 @@ class BookingServiceImplTest {
         when(userRepository.findById(2L)).thenReturn(Optional.of(booker));
         when(itemRepository.findById(10L)).thenReturn(Optional.of(item));
 
-        assertThrows(ConflictException.class, () -> service.create(2L,
+        assertThrows(IllegalArgumentException.class, () -> service.create(2L,
                 new BookingDto(null, LocalDateTime.now().plusDays(1),
                         LocalDateTime.now().plusDays(2), 10L, null, null)));
     }
@@ -111,7 +113,7 @@ class BookingServiceImplTest {
                 LocalDateTime.now().plusDays(2), item, booker, BookingStatus.WAITING);
         when(bookingRepository.find(100L)).thenReturn(Optional.of(booking));
 
-        assertThrows(NotFoundException.class, () -> service.approve(2L, 100L, true));
+        assertThrows(ForbiddenException.class, () -> service.approve(2L, 100L, true));
     }
 
     @Test
@@ -130,7 +132,8 @@ class BookingServiceImplTest {
         Booking booking = new Booking(100L, LocalDateTime.now().plusDays(1),
                 LocalDateTime.now().plusDays(2), item, booker, BookingStatus.WAITING);
         when(userRepository.findById(2L)).thenReturn(Optional.of(booker));
-        when(bookingRepository.all()).thenReturn(List.of(booking));
+        when(bookingRepository.findForUserByState(eq(2L), eq(false), any(String.class), any(LocalDateTime.class)))
+                .thenReturn(List.of(booking));
 
         assertEquals(1, service.byBooker(2L, "WAITING").size());
         assertEquals(1, service.byBooker(2L, "waiting").size());
@@ -142,7 +145,8 @@ class BookingServiceImplTest {
         Booking booking = new Booking(100L, LocalDateTime.now().plusDays(1),
                 LocalDateTime.now().plusDays(2), item, booker, BookingStatus.WAITING);
         when(userRepository.findById(1L)).thenReturn(Optional.of(owner));
-        when(bookingRepository.all()).thenReturn(List.of(booking));
+        when(bookingRepository.findForUserByState(eq(1L), eq(true), any(String.class), any(LocalDateTime.class)))
+                .thenReturn(List.of(booking));
 
         assertEquals(1, service.byOwner(1L, "ALL").size());
     }

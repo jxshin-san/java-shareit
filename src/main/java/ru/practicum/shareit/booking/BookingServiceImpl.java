@@ -1,12 +1,12 @@
 package ru.practicum.shareit.booking;
 
 import java.time.LocalDateTime;
-import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Stream;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.booking.dto.BookingDto;
 import ru.practicum.shareit.exception.ConflictException;
+import ru.practicum.shareit.exception.ForbiddenException;
 import ru.practicum.shareit.exception.NotFoundException;
 import ru.practicum.shareit.item.ItemRepository;
 import ru.practicum.shareit.item.model.Item;
@@ -33,21 +33,22 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    @Transactional
     public BookingDto create(long userId, BookingDto dto) {
         User booker = findUser(userId);
         Item item = itemRepository.findById(dto.getItemId())
                 .orElseThrow(() -> new NotFoundException("Вещь не найдена"));
 
-        if (item.getOwner().getId().equals(userId)) {
-            throw new ConflictException("Нельзя бронировать свою вещь");
-        }
-        if (!Boolean.TRUE.equals(item.getAvailable())) {
-            throw new ConflictException("Вещь недоступна");
-        }
         if (dto.getStart() == null || dto.getEnd() == null
                 || !dto.getStart().isBefore(dto.getEnd())
                 || !dto.getStart().isAfter(LocalDateTime.now())) {
             throw new IllegalArgumentException("Некорректный период бронирования");
+        }
+        if (item.getOwner().getId().equals(userId)) {
+            throw new ConflictException("Нельзя бронировать свою вещь");
+        }
+        if (!Boolean.TRUE.equals(item.getAvailable())) {
+            throw new IllegalArgumentException("Вещь недоступна");
         }
 
         Booking booking = new Booking();
@@ -60,11 +61,12 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    @Transactional
     public BookingDto approve(long ownerId, long bookingId, boolean approved) {
         Booking booking = repository.find(bookingId)
                 .orElseThrow(() -> new NotFoundException("Бронирование не найдено"));
         if (!booking.getItem().getOwner().getId().equals(ownerId)) {
-            throw new NotFoundException("Бронирование не найдено");
+            throw new ForbiddenException("Только владелец вещи может подтвердить бронирование");
         }
         if (booking.getStatus() != BookingStatus.WAITING) {
             throw new ConflictException("Статус уже изменён");
@@ -75,6 +77,7 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public BookingDto get(long userId, long bookingId) {
         Booking booking = repository.find(bookingId)
                 .orElseThrow(() -> new NotFoundException("Бронирование не найдено"));
@@ -87,37 +90,21 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<BookingDto> byBooker(long userId, String state) {
         findUser(userId);
-        return filter(repository.all().stream()
-                .filter(booking -> booking.getBooker().getId().equals(userId)), state);
+        State bookingState = state == null ? State.ALL : State.validateStatus(state);
+        return repository.findForUserByState(userId, false, bookingState.name(), LocalDateTime.now())
+                .stream().map(BookingMapper::toDto).toList();
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<BookingDto> byOwner(long userId, String state) {
         findUser(userId);
-        return filter(repository.all().stream()
-                .filter(booking -> booking.getItem().getOwner().getId().equals(userId)), state);
-    }
-
-    private List<BookingDto> filter(Stream<Booking> bookings, String state) {
         State bookingState = state == null ? State.ALL : State.validateStatus(state);
-        Stream<Booking> filtered = bookings;
-        LocalDateTime now = LocalDateTime.now();
-
-        switch (bookingState) {
-            case ALL -> {
-            }
-            case CURRENT -> filtered = filtered.filter(booking ->
-                    !booking.getStart().isAfter(now) && !booking.getEnd().isBefore(now));
-            case PAST -> filtered = filtered.filter(booking -> booking.getEnd().isBefore(now));
-            case FUTURE -> filtered = filtered.filter(booking -> booking.getStart().isAfter(now));
-            case WAITING, REJECTED -> filtered = filtered.filter(booking ->
-                    booking.getStatus().name().equals(bookingState.name()));
-        }
-
-        return filtered.sorted(Comparator.comparing(Booking::getStart).reversed())
-                .map(BookingMapper::toDto)
-                .toList();
+        return repository.findForUserByState(userId, true, bookingState.name(), LocalDateTime.now())
+                .stream().map(BookingMapper::toDto).toList();
     }
+
 }
