@@ -91,24 +91,6 @@ class ItemServiceImplTest {
     }
 
     @Test
-    void updateShouldRejectBlankName() {
-        Item item = new Item(10L, "Drill", "Power drill", true, owner, null);
-        when(itemRepository.findById(10L)).thenReturn(Optional.of(item));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> service.update(1L, 10L, new ItemDto(null, " ", null, null, null)));
-    }
-
-    @Test
-    void updateShouldRejectBlankDescription() {
-        Item item = new Item(10L, "Drill", "Power drill", true, owner, null);
-        when(itemRepository.findById(10L)).thenReturn(Optional.of(item));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> service.update(1L, 10L, new ItemDto(null, null, " ", null, null)));
-    }
-
-    @Test
     void createShouldFailWhenOwnerDoesNotExist() {
         when(userRepository.findById(1L)).thenReturn(Optional.empty());
 

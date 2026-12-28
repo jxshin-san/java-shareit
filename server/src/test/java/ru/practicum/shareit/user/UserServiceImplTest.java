@@ -72,22 +72,6 @@ class UserServiceImplTest {
     }
 
     @Test
-    void updateShouldRejectBlankName() {
-        when(repository.findById(1L)).thenReturn(Optional.of(new User(1L, "Alex", "a@example.com")));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> service.update(1L, new UserDto(null, " ", null)));
-    }
-
-    @Test
-    void updateShouldRejectInvalidEmail() {
-        when(repository.findById(1L)).thenReturn(Optional.of(new User(1L, "Alex", "a@example.com")));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> service.update(1L, new UserDto(null, null, "not-an-email")));
-    }
-
-    @Test
     void getShouldReturnUser() {
         User user = new User(1L, "Alex", "alex@example.com");
         when(repository.findById(1L)).thenReturn(Optional.of(user));

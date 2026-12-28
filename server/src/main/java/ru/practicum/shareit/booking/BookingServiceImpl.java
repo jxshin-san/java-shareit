@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.shareit.booking.dto.BookingDto;
+import ru.practicum.shareit.exception.BadRequestException;
 import ru.practicum.shareit.exception.ConflictException;
 import ru.practicum.shareit.exception.ForbiddenException;
 import ru.practicum.shareit.exception.NotFoundException;
@@ -35,6 +36,13 @@ public class BookingServiceImpl implements BookingService {
     @Override
     @Transactional
     public BookingDto create(long userId, BookingDto dto) {
+        if (dto.getStart() == null || dto.getEnd() == null || dto.getItemId() == null) {
+            throw new BadRequestException("start, end и itemId обязательны");
+        }
+        if (!dto.getEnd().isAfter(dto.getStart())) {
+            throw new BadRequestException("Некорректный период бронирования");
+        }
+
         User booker = findUser(userId);
         Item item = itemRepository.findById(dto.getItemId())
                 .orElseThrow(() -> new NotFoundException("Вещь не найдена"));
@@ -43,7 +51,7 @@ public class BookingServiceImpl implements BookingService {
             throw new ConflictException("Нельзя бронировать свою вещь");
         }
         if (!Boolean.TRUE.equals(item.getAvailable())) {
-            throw new ru.practicum.shareit.exception.BadRequestException("Вещь недоступна");
+            throw new BadRequestException("Вещь недоступна");
         }
 
         Booking booking = new Booking();
@@ -88,7 +96,7 @@ public class BookingServiceImpl implements BookingService {
     @Transactional(readOnly = true)
     public List<BookingDto> byBooker(long userId, String state) {
         findUser(userId);
-        State bookingState = state == null ? State.ALL : State.valueOf(state);
+        State bookingState = State.from(state);
         return repository.findForUserByState(userId, false, bookingState.name(), LocalDateTime.now())
                 .stream().map(BookingMapper::toDto).toList();
     }
@@ -97,7 +105,7 @@ public class BookingServiceImpl implements BookingService {
     @Transactional(readOnly = true)
     public List<BookingDto> byOwner(long userId, String state) {
         findUser(userId);
-        State bookingState = state == null ? State.ALL : State.valueOf(state);
+        State bookingState = State.from(state);
         return repository.findForUserByState(userId, true, bookingState.name(), LocalDateTime.now())
                 .stream().map(BookingMapper::toDto).toList();
     }

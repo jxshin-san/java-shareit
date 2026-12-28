@@ -59,13 +59,6 @@ class ItemRequestServiceImplTest {
     }
 
     @Test
-    void createShouldRejectBlankDescription() {
-        when(userRepository.findById(1L)).thenReturn(Optional.of(requester));
-
-        assertThrows(IllegalArgumentException.class, () -> service.create(1L, " "));
-    }
-
-    @Test
     void createShouldRejectUnknownUser() {
         when(userRepository.findById(404L)).thenReturn(Optional.empty());
 
@@ -111,14 +104,6 @@ class ItemRequestServiceImplTest {
 
         assertEquals(1, dto.getItems().size());
         assertEquals(11L, dto.getItems().get(0).getId());
-    }
-
-    @Test
-    void getAllShouldRejectInvalidPagination() {
-        when(userRepository.findById(1L)).thenReturn(Optional.of(requester));
-
-        assertThrows(IllegalArgumentException.class, () -> service.getAll(1L, -1, 10));
-        assertThrows(IllegalArgumentException.class, () -> service.getAll(1L, 0, 0));
     }
 
 

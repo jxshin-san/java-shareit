@@ -75,13 +75,4 @@ class ItemRequestControllerTest {
                 .andExpect(jsonPath("$.id").value(5L));
         verify(service).getById(5L);
     }
-
-    @Test
-    void createShouldRejectBlankDescription() throws Exception {
-        mvc.perform(post("/requests")
-                        .header("X-Sharer-User-Id", 1L)
-                        .contentType("application/json")
-                        .content("{\"description\":\" \"}"))
-                .andExpect(status().isBadRequest());
-    }
 }

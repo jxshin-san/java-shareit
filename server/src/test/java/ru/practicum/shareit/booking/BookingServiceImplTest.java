@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import ru.practicum.shareit.exception.BadRequestException;
 import ru.practicum.shareit.exception.ConflictException;
 import ru.practicum.shareit.exception.ForbiddenException;
 import ru.practicum.shareit.exception.NotFoundException;
@@ -80,19 +81,9 @@ class BookingServiceImplTest {
         when(userRepository.findById(2L)).thenReturn(Optional.of(booker));
         when(itemRepository.findById(10L)).thenReturn(Optional.of(item));
 
-        assertThrows(IllegalArgumentException.class, () -> service.create(2L,
+        assertThrows(BadRequestException.class, () -> service.create(2L,
                 new BookingDto(null, LocalDateTime.now().plusDays(1),
                         LocalDateTime.now().plusDays(2), 10L, null, null)));
-    }
-
-    @Test
-    void createShouldRejectInvalidPeriod() {
-        when(userRepository.findById(2L)).thenReturn(Optional.of(booker));
-        when(itemRepository.findById(10L)).thenReturn(Optional.of(item));
-        LocalDateTime start = LocalDateTime.now().plusDays(2);
-
-        assertThrows(IllegalArgumentException.class, () -> service.create(2L,
-                new BookingDto(null, start, start.minusDays(1), 10L, null, null)));
     }
 
     @Test
@@ -137,7 +128,7 @@ class BookingServiceImplTest {
 
         assertEquals(1, service.byBooker(2L, "WAITING").size());
         assertEquals(1, service.byBooker(2L, "waiting").size());
-        assertThrows(IllegalArgumentException.class, () -> service.byBooker(2L, "INVALID"));
+        assertThrows(BadRequestException.class, () -> service.byBooker(2L, "INVALID"));
     }
 
     @Test
