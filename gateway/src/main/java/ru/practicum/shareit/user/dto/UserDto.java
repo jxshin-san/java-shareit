@@ -23,6 +23,7 @@ public class UserDto {
 
     @NotBlank(groups = OnCreate.class)
     @Email(groups = {OnCreate.class, OnUpdate.class})
+    @Pattern(regexp = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", groups = {OnCreate.class, OnUpdate.class})
     @Pattern(regexp = "(?s).*\\S.*", groups = OnUpdate.class)
     private String email;
 }

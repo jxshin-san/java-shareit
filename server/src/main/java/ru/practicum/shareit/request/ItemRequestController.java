@@ -1,7 +1,6 @@
 package ru.practicum.shareit.request;
 
 import java.util.List;
-import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -23,7 +22,7 @@ public class ItemRequestController {
 
     @PostMapping
     public ItemRequestDto create(@RequestHeader("X-Sharer-User-Id") long userId,
-                                 @Valid @RequestBody ItemRequestDto dto) {
+                                 @RequestBody ItemRequestDto dto) {
         return service.create(userId, dto.getDescription());
     }
 

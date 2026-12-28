@@ -31,15 +31,9 @@ public class UserServiceImpl implements UserService {
             throw new ConflictException("Пользователь с таким email уже существует");
         }
         if (dto.getName() != null) {
-            if (dto.getName().isBlank()) {
-                throw new IllegalArgumentException("Имя не может быть пустым");
-            }
             user.setName(dto.getName());
         }
         if (dto.getEmail() != null) {
-            if (dto.getEmail().isBlank() || !dto.getEmail().matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")) {
-                throw new IllegalArgumentException("Некорректный email");
-            }
             user.setEmail(dto.getEmail());
         }
         return UserMapper.toUserDto(repository.save(user));

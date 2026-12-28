@@ -9,6 +9,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -20,7 +23,9 @@ class GatewayControllerTest {
     @BeforeEach
     void setUp() {
         client = mock(BaseClient.class);
-        mvc = MockMvcBuilders.standaloneSetup(new GatewayController(client)).build();
+        mvc = MockMvcBuilders.standaloneSetup(new GatewayController(client))
+                .setControllerAdvice(new GatewayErrorHandler())
+                .build();
     }
 
     @Test
@@ -42,4 +47,28 @@ class GatewayControllerTest {
                         .content("{\"description\":\" \"}"))
                 .andExpect(status().isBadRequest());
     }
+    @Test
+    void invalidBookingDatesShouldNotReachServer() throws Exception {
+        mvc.perform(post("/bookings").header("X-Sharer-User-Id", 1L)
+                .contentType("application/json")
+                .content("{\"itemId\":1,\"start\":\"2099-12-03T10:00:00\",\"end\":\"2099-12-02T10:00:00\"}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(client);
+    }
+
+    @Test
+    void invalidStateShouldNotReachServer() throws Exception {
+        mvc.perform(get("/bookings").header("X-Sharer-User-Id", 1L).param("state", "INVALID"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(client);
+    }
+
+    @Test
+    void invalidUserUpdateShouldNotReachServer() throws Exception {
+        mvc.perform(patch("/users/1").contentType("application/json")
+                .content("{\"email\":\"invalid\"}"))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(client);
+    }
+
 }

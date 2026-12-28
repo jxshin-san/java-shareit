@@ -1,24 +1,19 @@
 package ru.practicum.shareit.booking.dto;
 
 import java.time.LocalDateTime;
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.NoArgsConstructor;
 import ru.practicum.shareit.item.dto.ItemDto;
 import ru.practicum.shareit.user.dto.UserDto;
-import ru.practicum.shareit.validation.OnCreate;
 
 @Getter
 @Setter
 @NoArgsConstructor
 public class BookingDto {
     private Long id;
-    @NotNull(groups = OnCreate.class)
     private LocalDateTime start;
-    @NotNull(groups = OnCreate.class)
     private LocalDateTime end;
-    @NotNull(groups = OnCreate.class)
     private Long itemId;
     private Long bookerId;
     private String status;

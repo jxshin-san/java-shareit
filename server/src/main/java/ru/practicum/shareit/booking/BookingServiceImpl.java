@@ -39,16 +39,11 @@ public class BookingServiceImpl implements BookingService {
         Item item = itemRepository.findById(dto.getItemId())
                 .orElseThrow(() -> new NotFoundException("Вещь не найдена"));
 
-        if (dto.getStart() == null || dto.getEnd() == null
-                || !dto.getStart().isBefore(dto.getEnd())
-                || !dto.getStart().isAfter(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Некорректный период бронирования");
-        }
         if (item.getOwner().getId().equals(userId)) {
             throw new ConflictException("Нельзя бронировать свою вещь");
         }
         if (!Boolean.TRUE.equals(item.getAvailable())) {
-            throw new IllegalArgumentException("Вещь недоступна");
+            throw new ru.practicum.shareit.exception.BadRequestException("Вещь недоступна");
         }
 
         Booking booking = new Booking();
@@ -93,7 +88,7 @@ public class BookingServiceImpl implements BookingService {
     @Transactional(readOnly = true)
     public List<BookingDto> byBooker(long userId, String state) {
         findUser(userId);
-        State bookingState = state == null ? State.ALL : State.validateStatus(state);
+        State bookingState = state == null ? State.ALL : State.valueOf(state);
         return repository.findForUserByState(userId, false, bookingState.name(), LocalDateTime.now())
                 .stream().map(BookingMapper::toDto).toList();
     }
@@ -102,7 +97,7 @@ public class BookingServiceImpl implements BookingService {
     @Transactional(readOnly = true)
     public List<BookingDto> byOwner(long userId, String state) {
         findUser(userId);
-        State bookingState = state == null ? State.ALL : State.validateStatus(state);
+        State bookingState = state == null ? State.ALL : State.valueOf(state);
         return repository.findForUserByState(userId, true, bookingState.name(), LocalDateTime.now())
                 .stream().map(BookingMapper::toDto).toList();
     }

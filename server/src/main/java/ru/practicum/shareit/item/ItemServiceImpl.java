@@ -59,15 +59,9 @@ public class ItemServiceImpl implements ItemService {
             throw new NotFoundException("Вещь не найдена");
         }
         if (dto.getName() != null) {
-            if (dto.getName().isBlank()) {
-                throw new IllegalArgumentException("Название не может быть пустым");
-            }
             item.setName(dto.getName());
         }
         if (dto.getDescription() != null) {
-            if (dto.getDescription().isBlank()) {
-                throw new IllegalArgumentException("Описание не может быть пустым");
-            }
             item.setDescription(dto.getDescription());
         }
         if (dto.getAvailable() != null) {
@@ -144,13 +138,10 @@ public class ItemServiceImpl implements ItemService {
                 .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
         Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException("Вещь не найдена"));
-        if (text == null || text.isBlank()) {
-            throw new IllegalArgumentException("Текст комментария обязателен");
-        }
         boolean rented = bookingRepository.existsByBooker_IdAndItem_IdAndStatusAndEndBefore(
                 userId, itemId, BookingStatus.APPROVED, LocalDateTime.now());
         if (!rented) {
-            throw new IllegalArgumentException("Оставить отзыв можно только после завершённой аренды");
+            throw new ru.practicum.shareit.exception.BadRequestException("Оставить отзыв можно только после завершённой аренды");
         }
         Comment comment = commentRepository.save(new Comment(null, text, item, author, LocalDateTime.now()));
         return toCommentDto(comment);

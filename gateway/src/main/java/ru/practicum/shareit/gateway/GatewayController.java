@@ -3,7 +3,9 @@ package ru.practicum.shareit.gateway;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Pattern;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -120,17 +122,17 @@ public class GatewayController {
 
     @GetMapping("/bookings")
     public ResponseEntity<Object> getBookings(@RequestHeader(USER_HEADER) long userId,
-            @RequestParam(defaultValue = "ALL") String state) {
+            @RequestParam(defaultValue = "ALL") @Pattern(regexp = "(?i)ALL|PAST|CURRENT|FUTURE|WAITING|REJECTED", message = "Unknown state") String state) {
         String path = UriComponentsBuilder.fromPath("/bookings")
-                .queryParam("state", state).toUriString();
+                .queryParam("state", state.toUpperCase(Locale.ROOT)).toUriString();
         return client.exchange(HttpMethod.GET, path, userId, null);
     }
 
     @GetMapping("/bookings/owner")
     public ResponseEntity<Object> getOwnerBookings(@RequestHeader(USER_HEADER) long userId,
-            @RequestParam(defaultValue = "ALL") String state) {
+            @RequestParam(defaultValue = "ALL") @Pattern(regexp = "(?i)ALL|PAST|CURRENT|FUTURE|WAITING|REJECTED", message = "Unknown state") String state) {
         String path = UriComponentsBuilder.fromPath("/bookings/owner")
-                .queryParam("state", state).toUriString();
+                .queryParam("state", state.toUpperCase(Locale.ROOT)).toUriString();
         return client.exchange(HttpMethod.GET, path, userId, null);
     }
 

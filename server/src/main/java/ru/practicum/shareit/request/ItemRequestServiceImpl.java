@@ -31,9 +31,6 @@ public class ItemRequestServiceImpl implements ItemRequestService {
     public ItemRequestDto create(long userId, String description) {
         User requestor = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("Пользователь не найден"));
-        if (description == null || description.isBlank()) {
-            throw new IllegalArgumentException("Описание обязательно");
-        }
 
         ItemRequest request = new ItemRequest();
         request.setDescription(description);
@@ -64,9 +61,6 @@ public class ItemRequestServiceImpl implements ItemRequestService {
     @Transactional(readOnly = true)
     public List<ItemRequestDto> getAll(long userId, int from, int size) {
         ensureUserExists(userId);
-        if (from < 0 || size <= 0) {
-            throw new IllegalArgumentException("Параметры пагинации должны быть положительными");
-        }
 
         int limit = Math.addExact(from, size);
         List<ItemRequest> requests = repository

@@ -10,8 +10,6 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.validation.annotation.Validated;
-import ru.practicum.shareit.validation.OnCreate;
 import ru.practicum.shareit.booking.dto.BookingDto;
 
 @RestController
@@ -25,7 +23,7 @@ public class BookingController {
 
     @PostMapping
     public BookingDto create(@RequestHeader("X-Sharer-User-Id") long userId,
-                             @Validated(OnCreate.class) @RequestBody BookingDto dto) {
+                             @RequestBody BookingDto dto) {
         return service.create(userId, dto);
     }
 
